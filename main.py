@@ -39,16 +39,26 @@ One 240 ml heat-safe glass jar. Weigh: 184 g soy wax flakes; 16 g fragrance oils
 Safety: trim the wick to 5 mm before every burn and never leave a burning candle unattended."""
 
 
+def recipe_text() -> str:
+    """Return the card exactly as it will be written, gate-checked."""
+    text = RECIPE.strip() + "\n"
+    # Gate self-check: the card must be 1..1000 characters of UTF-8.
+    assert 1 <= len(text) <= 1000, f"recipe card is {len(text)} characters"
+    return text
+
+
 def main() -> None:
     # The grader mounts the output directory at /output; grade-local
     # style runs hand it over as MAKEFUN_OUTPUT_DIR instead.
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    text = RECIPE.strip() + "\n"
-    # Gate self-check: the card must be 1..1000 characters of UTF-8.
-    assert 1 <= len(text) <= 1000, f"recipe card is {len(text)} characters"
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
-        fh.write(text)
+    target = os.path.join(out_dir, "entry.txt")
+    with open(target, "w", encoding="utf-8") as fh:
+        fh.write(recipe_text())
+    # Read-back audit: what landed on disk must be the checked text,
+    # byte for byte, so a partial write can never reach the judge.
+    with open(target, encoding="utf-8") as fh:
+        assert fh.read() == recipe_text(), "entry.txt read-back mismatch"
 
 
 if __name__ == "__main__":
